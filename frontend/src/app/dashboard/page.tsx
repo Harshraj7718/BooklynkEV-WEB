@@ -7,28 +7,12 @@ import { Footer } from "@/components/layout/Footer";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { useAuth } from "@/lib/auth/auth-context";
 import { hasRole, permissionsFor } from "@/lib/auth/authorization";
-import { env } from "@/lib/env";
-import type { Role } from "@/lib/auth/types";
-
-// Maps each role to the portal value that scopes its Vercel deployment
-// (see docs/vercel-deployment.md). Used only to avoid showing a dashboard
-// link to a route tree this deployment doesn't serve — env.portal is
-// undefined for local dev/Docker, where every role's link is shown as before.
-const PORTAL_FOR_ROLE: Record<Role, string> = {
-  SUPER_ADMIN: "super-admin",
-  ADMIN: "admin",
-  INVESTOR: "investor",
-  RIDER: "rider",
-  BUSINESS: "business",
-};
 
 function DashboardContent() {
   const { user, logout } = useAuth();
   const router = useRouter();
 
   if (!user) return null;
-
-  const onThisPortal = (role: Role) => !env.portal || env.portal === PORTAL_FOR_ROLE[role];
 
   async function handleLogout() {
     await logout();
@@ -79,7 +63,7 @@ function DashboardContent() {
         </div>
       </div>
 
-      {hasRole(user, "SUPER_ADMIN") && onThisPortal("SUPER_ADMIN") && (
+      {hasRole(user, "SUPER_ADMIN") && (
         <p className="mt-6 text-sm text-brand-900/60">
           As SUPER_ADMIN, you have full platform control via the{" "}
           <Link href="/super-admin" className="font-medium text-brand-600 hover:text-brand-700">
@@ -89,7 +73,7 @@ function DashboardContent() {
         </p>
       )}
 
-      {hasRole(user, "ADMIN") && onThisPortal("ADMIN") && (
+      {hasRole(user, "ADMIN") && (
         <p className="mt-6 text-sm text-brand-900/60">
           As ADMIN, you have access to the operational{" "}
           <Link href="/admin" className="font-medium text-brand-600 hover:text-brand-700">
@@ -99,7 +83,7 @@ function DashboardContent() {
         </p>
       )}
 
-      {hasRole(user, "INVESTOR") && onThisPortal("INVESTOR") && (
+      {hasRole(user, "INVESTOR") && (
         <p className="mt-6 text-sm text-brand-900/60">
           As an INVESTOR, track your passive income via the{" "}
           <Link href="/investor" className="font-medium text-brand-600 hover:text-brand-700">
@@ -109,7 +93,7 @@ function DashboardContent() {
         </p>
       )}
 
-      {hasRole(user, "RIDER") && onThisPortal("RIDER") && (
+      {hasRole(user, "RIDER") && (
         <p className="mt-6 text-sm text-brand-900/60">
           As a RIDER, book a vehicle and manage jobs via the{" "}
           <Link href="/rider" className="font-medium text-brand-600 hover:text-brand-700">
@@ -119,20 +103,13 @@ function DashboardContent() {
         </p>
       )}
 
-      {hasRole(user, "BUSINESS") && onThisPortal("BUSINESS") && (
+      {hasRole(user, "BUSINESS") && (
         <p className="mt-6 text-sm text-brand-900/60">
           As a BUSINESS, operate your EV fleets via the{" "}
           <Link href="/business" className="font-medium text-brand-600 hover:text-brand-700">
             business dashboard
           </Link>
           .
-        </p>
-      )}
-
-      {env.portal && !onThisPortal(user.role) && (
-        <p className="mt-6 text-sm text-amber-700">
-          Your account&apos;s role ({user.role}) doesn&apos;t match this portal. Use the{" "}
-          {PORTAL_FOR_ROLE[user.role]} deployment for your dashboard instead.
         </p>
       )}
     </div>

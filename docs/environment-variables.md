@@ -27,7 +27,11 @@ overrides (Postgres credentials/ports, etc).
 | Variable | Default | Description |
 |---|---|---|
 | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | Base URL the browser uses to call the backend. Exposed client-side — never put secrets in `NEXT_PUBLIC_*` vars. |
-| `NEXT_PUBLIC_PORTAL` | *(unset)* | Only set on a portal-scoped Vercel deployment: `super-admin` \| `admin` \| `investor` \| `rider` \| `business`. Leave unset locally/Docker — see [vercel-deployment.md](vercel-deployment.md). |
+
+Each of the 5 `portals/<role>` apps (see [vercel-deployment.md](vercel-deployment.md))
+has its own separate `.env`/`.env.example` with just this one variable —
+no portal-selector env var needed, since each folder already only
+contains one role's routes.
 
 ## Docker Compose (`docker/.env`)
 

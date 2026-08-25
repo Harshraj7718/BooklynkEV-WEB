@@ -1,37 +1,66 @@
 # Deploying the frontend to Vercel — 5 portal links
 
-The frontend is one Next.js codebase (`frontend/`) with five role-scoped
-route trees: `/super-admin`, `/admin`, `/investor`, `/rider`, `/business`
-(see [admin.md](admin.md), [investor.md](investor.md), [rider.md](rider.md),
-[business.md](business.md)). This guide deploys it as **5 separate Vercel
-projects from that same repo**, each getting its own free `*.vercel.app`
-URL and serving only its own role's routes — no custom domain required.
+There are **5 fully independent Next.js apps**, one per role, each in its
+own top-level folder — no shared middleware, no per-project env-var switch,
+no monorepo Root Directory guesswork:
 
-## How the restriction works
+```
+portals/
+├── super-admin/    → e.g. bookly-super-admin.vercel.app
+├── admin/          → e.g. bookly-admin.vercel.app
+├── investor/       → e.g. bookly-investor.vercel.app
+├── rider/          → e.g. bookly-rider.vercel.app
+└── business/       → e.g. bookly-business.vercel.app
+```
 
-`frontend/src/middleware.ts` reads a `NEXT_PUBLIC_PORTAL` env var set
-per-project (`super-admin` | `admin` | `investor` | `rider` | `business`).
-On a portal-scoped deployment, any request outside that portal's own
-prefix (e.g. hitting `/admin` on the investor deployment) gets Next's
-normal 404 page — the route genuinely doesn't resolve there, it isn't
-just hidden from navigation. `/`, `/login`, `/register`, and `/dashboard`
-stay reachable on every portal (shared landing/auth pages).
+Each is a complete, self-contained Next.js project (its own `package.json`,
+`next.config.ts`, `src/`, etc.) — deploying one is exactly as simple as
+deploying any single-app repo. `frontend/` (the original combined app,
+serving all 5 role trees under `/super-admin`, `/admin`, `/investor`,
+`/rider`, `/business`) still exists separately and is what Docker Compose
+/ local dev uses — it is **not** meant to be deployed to Vercel; these 5
+`portals/*` folders are.
 
-**This is not a security boundary** — tokens live in `localStorage`, not
-a cookie, so middleware can't see who's logged in (same reason
-`ProtectedRoute` is documented as UX-only, see [admin.md](admin.md)). It
-only decides *which routes exist* on a given deployment. The real
-authorization boundary is unchanged: the backend re-derives role/
-permissions from the database on every `/api/*` request, identically no
-matter which portal's frontend called it.
+## Why separate folders instead of one shared codebase
 
-When `NEXT_PUBLIC_PORTAL` is unset — local dev (`npm run dev`) and the
-Docker Compose stack — this is a complete no-op and every route is
-served from one app, exactly as before this existed.
+An earlier version of this setup used one shared Next.js app plus a
+`NEXT_PUBLIC_PORTAL` env var and middleware to restrict each deployment to
+one role's routes. That worked, but needed exact Root Directory + env var
+configuration per Vercel project, which is easy to get wrong (e.g.
+importing the repo root and having Vercel misdetect the `backend/` FastAPI
+project instead of the frontend). Physically separate folders remove that
+whole class of mistake: point Vercel at `portals/investor`, nothing else
+to configure, nothing to get wrong.
+
+## Route layout inside each portal
+
+Root `/` is the same public marketing homepage in all 5 (unchanged from
+`frontend/`'s homepage). `/login` and `/register` are shared auth pages,
+also unchanged. After login, every portal redirects to `/dashboard` —
+which is that portal's own role-gated area:
+
+| Portal | `/dashboard` and siblings map to (was, in `frontend/`) |
+|---|---|
+| `portals/investor` | `/dashboard`, `/investments`, `/assets`, `/portfolio`, `/earnings`, `/transactions`, `/payouts`, `/kyc`, `/documents`, `/profile` (was `/investor/*`) |
+| `portals/rider` | `/dashboard`, `/vehicles`, `/bookings`, `/current-vehicle`, `/trips`, `/jobs`, `/earnings`, `/payments`, `/kyc`, `/documents`, `/profile`, `/support` (was `/rider/*`) |
+| `portals/business` | `/dashboard`, `/profile`, `/fleets`, `/vehicles`, `/riders`, `/assignments`, `/trips`, `/revenue`, `/analytics`, `/documents`, `/settings` (was `/business/*`) |
+| `portals/admin` | `/dashboard` (Overview), `/users`, `/investors`, `/riders`, `/businesses`, `/vehicles`, `/fleets`, `/trips`, `/payments`, `/kyc`, `/analytics` (was `/admin/*`) |
+| `portals/super-admin` | `/dashboard` (Overview), `/users`, `/investors`, `/riders`, `/businesses`, `/vehicles`, `/fleets`, `/trips`, `/payments`, `/kyc`, `/rbac`, `/audit-logs`, `/analytics`, `/settings` (was `/super-admin/*`) |
+
+Each `/dashboard` route (and its siblings) is wrapped in that portal's own
+`(portal)/layout.tsx`, which gates on the matching role via
+`<ProtectedRoute roles={[...]}>` — identical logic to `frontend/`'s
+`investor/layout.tsx` / `admin/layout.tsx` / etc., just relocated. **This
+is still not the real security boundary** — the backend independently
+re-derives role/permissions from the database on every `/api/*` request,
+regardless of which portal's frontend called it (see
+[authorization.md](authorization.md)). A user with the wrong role for a
+given portal can still load `/dashboard` there, but every API call it
+makes gets 403'd server-side, same as always.
 
 ## Prerequisites
 
-- This repo pushed to GitHub (already done — see `git remote -v`).
+- This repo pushed to GitHub.
 - The backend already deployed somewhere with a public HTTPS URL (see
   [deployment.md](deployment.md) for Render). Vercel only hosts the
   frontend; it needs a live backend to call.
@@ -39,19 +68,19 @@ served from one app, exactly as before this existed.
 
 ## Step 1 — Create 5 Vercel projects
 
-Repeat this 5 times, once per portal. In the Vercel dashboard: **Add New
-→ Project → Import** the same GitHub repo each time (Vercel allows
-importing one repo into multiple projects).
-
-For each project:
+Repeat this 5 times. In the Vercel dashboard: **Add New → Project →
+Import** the same GitHub repo each time (Vercel allows importing one repo
+into multiple projects).
 
 | Setting | Value |
 |---|---|
-| Project name | e.g. `bookly-super-admin`, `bookly-admin`, `bookly-investor`, `bookly-rider`, `bookly-business` — pick your own if these are taken; the name becomes `<name>.vercel.app` |
-| Root Directory | `frontend` |
-| Framework Preset | Next.js (auto-detected) |
+| Project name | e.g. `bookly-super-admin`, `bookly-admin`, `bookly-investor`, `bookly-rider`, `bookly-business` — pick your own if taken; becomes `<name>.vercel.app` |
+| **Root Directory** | `portals/super-admin` / `portals/admin` / `portals/investor` / `portals/rider` / `portals/business` — matching this project |
+| Framework Preset | Next.js (auto-detected once Root Directory is set correctly) |
 | Environment Variable | `NEXT_PUBLIC_API_BASE_URL` = your backend's public URL (e.g. `https://booklynk-ev-backend.onrender.com`) |
-| Environment Variable | `NEXT_PUBLIC_PORTAL` = `super-admin` / `admin` / `investor` / `rider` / `business` — matching this project |
+
+That's the only env var needed — no `NEXT_PUBLIC_PORTAL`, since each
+project's folder already only contains that one role's routes.
 
 Deploy each. You'll end up with 5 URLs, e.g.:
 
@@ -61,15 +90,11 @@ Deploy each. You'll end up with 5 URLs, e.g.:
 - `https://bookly-rider.vercel.app`
 - `https://bookly-business.vercel.app`
 
-Both env vars are build-time (`NEXT_PUBLIC_*` is inlined into the client
-bundle at build time in Next.js) — if you change either one later,
-**redeploy** that project for it to take effect, not just save the setting.
-
 ## Step 2 — Point the backend's CORS at all 5
 
 The backend only accepts browser requests from origins listed in
 `CORS_ORIGINS` (comma-separated — see `app/core/config.py`). Update it on
-Render (or wherever the backend runs) to include all 5 Vercel URLs:
+Render (or wherever the backend runs) to include all 5:
 
 ```
 CORS_ORIGINS=https://bookly-super-admin.vercel.app,https://bookly-admin.vercel.app,https://bookly-investor.vercel.app,https://bookly-rider.vercel.app,https://bookly-business.vercel.app
@@ -77,35 +102,38 @@ CORS_ORIGINS=https://bookly-super-admin.vercel.app,https://bookly-admin.vercel.a
 
 Redeploy the backend for the change to take effect. Until this is done,
 every portal's login/API calls will fail with a CORS error in the browser
-console — that's expected, not a bug, if you deploy the frontends first.
+console — expected, not a bug, if you deploy the frontends first.
 
 ## Step 3 — Verify each portal
 
 For each of the 5 URLs:
 
-- `/` and `/login` load (shared pages, present on every portal).
-- Logging in with an account of the matching role reaches that portal's
-  dashboard (e.g. `/investor` on the investor deployment).
-- Navigating to another portal's path directly (e.g. `/admin` on the
-  investor deployment) returns **Page not found**, not a broken page or
-  a hang — this is `middleware.ts` doing its job, confirming
-  `NEXT_PUBLIC_PORTAL` was actually picked up at build time. If you
-  instead see the real `/admin` panel, the env var didn't take — check
-  it's set on that exact project and redeploy.
-- `/dashboard` only shows a link to *this* portal's role, not the other
-  four (see the `onThisPortal` filter in `app/dashboard/page.tsx`) — a
-  user who logs into the wrong portal for their role sees a note telling
-  them which portal to use instead, rather than a dead link.
+- `/`, `/login`, `/register` load (shared pages, identical on every portal).
+- Logging in with an account of the matching role reaches `/dashboard`
+  with that role's own sidebar and content.
+- The sidebar's links are all relative to that portal's own root (e.g.
+  `/investments`, not `/investor/investments`) — confirmed during
+  development by inspecting each portal's rendered nav.
+
+## Keeping the 5 portals and `frontend/` in sync
+
+These are physically separate copies of the shared code (auth, API
+client, Header/Footer, ProtectedRoute, the relevant lib/component
+folders) — there is currently **no shared package**, so a change to
+`frontend/src/lib/auth/*` or `frontend/src/components/layout/Header.tsx`
+does not automatically propagate to `portals/*`. If you change shared
+code in `frontend/`, copy the same change into each `portals/<role>` that
+uses it. This trades DRYness for zero-configuration deploys, which is
+the whole point of this structure — a small monorepo tooling setup
+(npm/pnpm workspaces, Turborepo) would remove the duplication at the cost
+of the Vercel setup being no longer "just point Root Directory at a
+folder," which is what this guide is built around.
 
 ## What this doesn't set up
 
 - **Custom domains / subdomains.** These are plain `*.vercel.app` URLs.
-  Attaching a real domain later (e.g. `investor.booklynkev.com`) is a
-  Vercel project setting (Settings → Domains) — no code change needed,
-  since `NEXT_PUBLIC_PORTAL` is what scopes the deployment, not the
-  domain name.
-- **Per-portal branding.** The `/` marketing homepage is identical on
-  all 5 deployments; it isn't re-skinned per role.
-- **Preview/branch deployments.** Vercel will still build a preview for
-  every PR/branch on each of the 5 projects by default — harmless, just
-  worth knowing you'll get 5x preview URLs per PR, not 1x.
+  Attaching a real domain later is a Vercel project setting (Settings →
+  Domains) — no code change needed.
+- **Per-portal branding.** The `/` marketing homepage is identical across
+  all 5; it isn't re-skinned per role.
+- **A shared package for the duplicated code** (see above).
