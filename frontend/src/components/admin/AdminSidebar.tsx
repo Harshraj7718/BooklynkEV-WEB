@@ -2,23 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useAuth } from "@/lib/auth/auth-context";
-import { hasRole } from "@/lib/auth/authorization";
 
-interface NavItem {
-  href: string;
-  label: string;
-  /** Omit to show for both SUPER_ADMIN and ADMIN. */
-  superAdminOnly?: boolean;
-}
-
-// Every section SUPER_ADMIN has; superAdminOnly marks the ones ADMIN's
-// scoped operational role doesn't reach (RBAC, Audit Logs, Settings —
-// "modify system permissions" / "modify role definitions" / "access
-// security secrets" are all explicitly out of ADMIN's scope, see
-// docs/admin.md). Everything else here maps to a capability ADMIN was
-// actually granted; the backend enforces the same boundary independently.
-const NAV_SECTIONS: NavItem[] = [
+// ADMIN's own scoped panel — split from SUPER_ADMIN's full one (see
+// SuperAdminSidebar.tsx and docs/admin.md). No RBAC / Audit Logs /
+// Settings links: those pages don't exist under /admin/* at all
+// ("modify system permissions" / "modify role definitions" / "access
+// security secrets" are out of ADMIN's scope), not just hidden from nav.
+// Everything listed here maps to a capability ADMIN was actually
+// granted; the backend enforces the same boundary independently.
+const NAV_SECTIONS = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/users", label: "Users" },
   { href: "/admin/investors", label: "Investors" },
@@ -29,26 +21,19 @@ const NAV_SECTIONS: NavItem[] = [
   { href: "/admin/trips", label: "Trips" },
   { href: "/admin/payments", label: "Payments" },
   { href: "/admin/kyc", label: "KYC" },
-  { href: "/admin/rbac", label: "Roles & Permissions", superAdminOnly: true },
-  { href: "/admin/audit-logs", label: "Audit Logs", superAdminOnly: true },
   { href: "/admin/analytics", label: "Analytics" },
-  { href: "/admin/settings", label: "Settings", superAdminOnly: true },
 ];
 
 export function AdminSidebar() {
   const pathname = usePathname();
-  const { user } = useAuth();
-  const isSuperAdmin = hasRole(user, "SUPER_ADMIN");
-
-  const sections = NAV_SECTIONS.filter((item) => isSuperAdmin || !item.superAdminOnly);
 
   return (
     <nav className="w-56 shrink-0 py-6 pr-4">
       <p className="px-3 text-xs font-semibold uppercase tracking-wide text-brand-900/40">
-        {isSuperAdmin ? "Super Admin" : "Admin · Operations"}
+        Admin · Operations
       </p>
       <ul className="mt-3 space-y-0.5">
-        {sections.map((item) => {
+        {NAV_SECTIONS.map((item) => {
           const active = pathname === item.href;
           return (
             <li key={item.href}>

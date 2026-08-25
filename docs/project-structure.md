@@ -4,16 +4,22 @@
 booklyEV/
 ├── frontend/                      Next.js 15 + TypeScript + Tailwind CSS
 │   ├── src/
+│   │   ├── middleware.ts             portal-scoped Vercel deployments only — see vercel-deployment.md
 │   │   ├── app/
 │   │   │   ├── layout.tsx, page.tsx, error.tsx, not-found.tsx, globals.css
 │   │   │   ├── login/  register/    forms calling the auth API
 │   │   │   ├── dashboard/             protected: any authenticated user
-│   │   │   ├── admin/                 protected: SUPER_ADMIN & ADMIN — see admin.md
+│   │   │   ├── super-admin/           protected: SUPER_ADMIN only — see admin.md
 │   │   │   │   ├── page.tsx             Overview (real aggregate stats)
 │   │   │   │   ├── users/  investors/  riders/  businesses/    User-backed, real
 │   │   │   │   ├── vehicles/ fleets/ trips/ payments/ kyc/       honest placeholders
 │   │   │   │   ├── rbac/                 live-editable permission matrix
 │   │   │   │   ├── audit-logs/  analytics/  settings/
+│   │   │   ├── admin/                 protected: ADMIN only — scoped subset, see admin.md
+│   │   │   │   ├── page.tsx             Overview (real aggregate stats)
+│   │   │   │   ├── users/  investors/  riders/  businesses/    User-backed, real (read-only for the latter three)
+│   │   │   │   ├── vehicles/ fleets/ trips/ payments/ kyc/       honest placeholders
+│   │   │   │   └── analytics/           no rbac/, audit-logs/, or settings/ — SUPER_ADMIN-only, don't exist here
 │   │   │   ├── investor/              protected: INVESTOR only — see investor.md
 │   │   │   │   ├── page.tsx             redirects to dashboard/
 │   │   │   │   ├── dashboard/  investments/  assets/  portfolio/  earnings/
@@ -30,8 +36,8 @@ booklyEV/
 │   │   │   ├── layout/               Header (auth-aware nav), Footer
 │   │   │   ├── ui/                    StakeholderCard, ApiStatus (+ test)
 │   │   │   ├── auth/                  ProtectedRoute — client-side route guard
-│   │   │   ├── admin/                  DataTable, SearchInput, FilterSelect,
-│   │   │   │                           Pagination, StatusBadge, StakeholderTable, EmptyState
+│   │   │   ├── admin/                  SuperAdminSidebar, AdminSidebar, DataTable, SearchInput,
+│   │   │   │                           FilterSelect, Pagination, StatusBadge, StakeholderTable, EmptyState
 │   │   │   ├── investor/               InvestorSidebar, NeedsProfilePrompt
 │   │   │   ├── rider/                   RiderSidebar, NeedsProfilePrompt
 │   │   │   └── business/                BusinessSidebar, NeedsProfilePrompt

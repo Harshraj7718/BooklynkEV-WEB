@@ -24,16 +24,18 @@ check, logging, error handling, and CORS are fully wired.
   matrix, and reusable `require_role()` / `require_permission()` FastAPI
   dependencies (401 unauthenticated, 403 unauthorized). See
   [docs/authorization.md](docs/authorization.md) for the full matrix.
-- **Admin panel** (`/admin`) — shared by two roles. **SUPER_ADMIN** has
+- **Admin panel** — one shared backend module (`/api/admin/*`), two
+  separate frontend route trees. **SUPER_ADMIN** (`/super-admin`) has
   full control: user management (create/update/suspend/activate/assign-
   role, any role), a live-editable RBAC matrix, audit logs, real
-  analytics, and read-only settings. **ADMIN** is a scoped
-  internal-operations role sharing the same panel: view/update/suspend
+  analytics, and read-only settings. **ADMIN** (`/admin`) is a scoped
+  internal-operations role with its own panel: view/update/suspend
   users, read-only Investor/Rider/Business views, view/update on
   vehicles & trips, view fleets & payments, verify KYC, view analytics —
   and is explicitly walled off from managing SUPER_ADMIN, RBAC, audit
-  logs, and settings, with dedicated tests for every privilege-escalation
-  attempt. Vehicles/Fleets/Trips/Payments/KYC are present as honest "not
+  logs, and settings (those pages don't exist under `/admin` at all),
+  with dedicated tests for every privilege-escalation attempt.
+  Vehicles/Fleets/Trips/Payments/KYC are present as honest "not
   implemented yet" sections — no backing domain model exists for them
   yet. See [docs/admin.md](docs/admin.md).
 
@@ -131,6 +133,7 @@ docker compose -f docker/docker-compose.yml exec backend python -m app.seed
 - [Business module](docs/business.md)
 - [Security & RBAC audit](docs/security-audit.md)
 - [Deploying the backend to Render](docs/deployment.md)
+- [Deploying the frontend to Vercel (5 portal links)](docs/vercel-deployment.md)
 - [Setup instructions](docs/setup.md)
 - [Environment variables](docs/environment-variables.md)
 - [Database & migrations](docs/database.md)

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { adminApi } from "@/lib/admin/api";
 import { ApiError } from "@/lib/api-client";
 import type { AdminSettings } from "@/lib/admin/types";
@@ -15,7 +14,9 @@ function Row({ label, value }: { label: string; value: string | number }) {
   );
 }
 
-function SettingsContent() {
+// SUPER_ADMIN-exclusive by construction (see super-admin/layout.tsx) — no
+// Settings page exists under /admin/* at all.
+export default function SuperAdminSettingsPage() {
   const [settings, setSettings] = useState<AdminSettings | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,13 +47,5 @@ function SettingsContent() {
         </div>
       )}
     </div>
-  );
-}
-
-export default function AdminSettingsPage() {
-  return (
-    <ProtectedRoute roles={["SUPER_ADMIN"]}>
-      <SettingsContent />
-    </ProtectedRoute>
   );
 }

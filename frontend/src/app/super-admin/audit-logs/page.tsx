@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { DataTable, type Column } from "@/components/admin/DataTable";
 import { FilterSelect } from "@/components/admin/FilterSelect";
 import { Pagination } from "@/components/admin/Pagination";
-import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { adminApi } from "@/lib/admin/api";
 import { ApiError } from "@/lib/api-client";
 import type { AuditLogEntry } from "@/lib/admin/types";
@@ -21,7 +20,9 @@ const ACTIONS = [
   "permission.revoke",
 ];
 
-function AuditLogsContent() {
+// SUPER_ADMIN-exclusive by construction (see super-admin/layout.tsx) — no
+// Audit Logs page exists under /admin/* at all.
+export default function SuperAdminAuditLogsPage() {
   const [rows, setRows] = useState<AuditLogEntry[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -111,13 +112,5 @@ function AuditLogsContent() {
         <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
       </div>
     </div>
-  );
-}
-
-export default function AdminAuditLogsPage() {
-  return (
-    <ProtectedRoute roles={["SUPER_ADMIN"]}>
-      <AuditLogsContent />
-    </ProtectedRoute>
   );
 }

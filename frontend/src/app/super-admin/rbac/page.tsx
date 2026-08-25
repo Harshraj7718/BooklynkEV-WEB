@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { adminApi } from "@/lib/admin/api";
 import { ApiError } from "@/lib/api-client";
 import type { RolePermissionMatrix } from "@/lib/admin/types";
 import { ROLES, type Role } from "@/lib/auth/types";
 
-function RbacMatrix() {
+// SUPER_ADMIN-exclusive by construction (see super-admin/layout.tsx) — no
+// RBAC page exists under /admin/* at all for the same reason ADMIN can't
+// touch this from the API either.
+export default function SuperAdminRbacPage() {
   const [data, setData] = useState<RolePermissionMatrix | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyCell, setBusyCell] = useState<string | null>(null);
@@ -103,13 +105,5 @@ function RbacMatrix() {
         </div>
       )}
     </div>
-  );
-}
-
-export default function AdminRbacPage() {
-  return (
-    <ProtectedRoute roles={["SUPER_ADMIN"]}>
-      <RbacMatrix />
-    </ProtectedRoute>
   );
 }

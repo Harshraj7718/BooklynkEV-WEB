@@ -1,10 +1,15 @@
 # Admin Panel (SUPER_ADMIN & ADMIN)
 
 Implemented by `app/modules/admin/` (the API surface) plus additions to
-`users`, `permissions`, `roles`, `audit`, and `analytics`. Frontend at
-`frontend/src/app/admin/`. One panel, two roles: SUPER_ADMIN has complete
-platform control; ADMIN is a narrower internal-operations role that
-shares the same `/admin` UI shell but sees and can do less.
+`users`, `permissions`, `roles`, `audit`, and `analytics`. **One backend
+module, two separate frontend route trees**: `frontend/src/app/super-admin/`
+(SUPER_ADMIN-exclusive, full panel) and `frontend/src/app/admin/` (ADMIN-
+exclusive, scoped panel) — matching the single-role pattern `/investor`,
+`/rider`, and `/business` already use, rather than one shared `/admin`
+shell branching on role. The backend `/api/admin/*` module is completely
+unaware of this split and unchanged by it: both frontends call the same
+endpoints, gated exactly as described below, regardless of which route
+tree made the call.
 
 ## Scope: what's real vs. placeholder
 
@@ -133,29 +138,37 @@ Users/Investors pages, not investment-data access). See
 
 ## Frontend
 
-`app/admin/layout.tsx` wraps every `/admin/*` page in
-`<ProtectedRoute roles={["SUPER_ADMIN", "ADMIN"]}>` once. The three
-SUPER_ADMIN-only sections (RBAC, Audit Logs, Settings) additionally wrap
-their own content in a nested `<ProtectedRoute roles={["SUPER_ADMIN"]}>`,
-so an ADMIN who navigates there directly by URL sees the same "Access
-denied" state rather than a page full of failed API calls.
-`AdminSidebar` filters those three entries out of ADMIN's nav entirely.
+Two independent route trees, each gated once at the layout level — no
+per-page nested guards, no role branching inside shared page components:
 
-Within pages both roles share (Users, Investors/Riders/Businesses),
-components check `hasRole(user, "SUPER_ADMIN")` to decide what to render
-— never as a security boundary (the backend is that), only to avoid
-showing ADMIN a button that would just 403:
+- **`app/super-admin/layout.tsx`** wraps every `/super-admin/*` page in
+  `<ProtectedRoute roles={["SUPER_ADMIN"]}>`, using `SuperAdminSidebar`
+  (all 14 sections, including RBAC, Audit Logs, Settings).
+- **`app/admin/layout.tsx`** wraps every `/admin/*` page in
+  `<ProtectedRoute roles={["ADMIN"]}>`, using `AdminSidebar` (11 sections
+  — no RBAC, Audit Logs, or Settings links). Those three pages don't
+  exist as routes under `/admin/*` at all — not hidden, not gated,
+  genuinely absent — so navigating there directly by URL 404s rather
+  than rendering an "Access denied" state.
 
-- **Users page**: "New user" button and the role-assignment `<select>`
-  are SUPER_ADMIN-only (plain text role for ADMIN). Row actions: a
-  SUPER_ADMIN target shows no action for ADMIN at all; a suspended user
-  shows "Activate" for SUPER_ADMIN but a plain "Suspended" label for
-  ADMIN (no activate capability).
-- **Investors/Riders/Businesses pages** (`StakeholderTable`): action
-  column is SUPER_ADMIN-only entirely — ADMIN's grant for these three
-  sections is "view" only (narrower than its "view, update, suspend"
-  over Users in general), so they render as pure read-only reporting
-  views for ADMIN.
+Each tree's Users page is now a plain, single-purpose component instead
+of branching on `hasRole(user, "SUPER_ADMIN")`:
+
+- **`super-admin/users/page.tsx`**: always shows "New user", the
+  role-assignment `<select>`, and "Activate" for suspended users —
+  correct unconditionally, since this route only ever renders for
+  SUPER_ADMIN.
+- **`admin/users/page.tsx`**: never shows those — a SUPER_ADMIN target
+  renders no action at all, and a suspended user shows a plain
+  "Suspended" label (no activate capability), matching ADMIN's actual
+  grant unconditionally.
+- **Investors/Riders/Businesses pages** (`StakeholderTable`, shared by
+  both trees): still checks `hasRole(user, "SUPER_ADMIN")` internally to
+  decide whether to render the action column, since ADMIN's grant for
+  these three sections is "view" only — this is the one place role
+  branching remains, because the component itself is shared rather than
+  duplicated per tree. Never a security boundary (the backend is that),
+  only to avoid showing ADMIN a button that would just 403.
 
 `components/admin/`:
 
@@ -210,4 +223,4 @@ module phase): creating a user, toggling a permission (which is what
 surfaced the 204 bug above) and seeing it audit-logged, and a
 freshly-created ADMIN account hitting `/admin` and getting the frontend's
 "Access denied" state (from the phase before ADMIN was let into `/admin`
-at all).
+at all — now superseded by ADMIN having its own dedicated `/admin` tree).

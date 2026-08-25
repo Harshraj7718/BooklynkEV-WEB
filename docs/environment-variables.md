@@ -27,6 +27,7 @@ overrides (Postgres credentials/ports, etc).
 | Variable | Default | Description |
 |---|---|---|
 | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | Base URL the browser uses to call the backend. Exposed client-side — never put secrets in `NEXT_PUBLIC_*` vars. |
+| `NEXT_PUBLIC_PORTAL` | *(unset)* | Only set on a portal-scoped Vercel deployment: `super-admin` \| `admin` \| `investor` \| `rider` \| `business`. Leave unset locally/Docker — see [vercel-deployment.md](vercel-deployment.md). |
 
 ## Docker Compose (`docker/.env`)
 
