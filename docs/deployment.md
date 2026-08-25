@@ -71,7 +71,7 @@ If you'd rather not use the Blueprint:
    run migrations and the seed script first:
 
    ```
-   sh -c "alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+   sh -c "alembic upgrade head && python -m app.seed && exec uvicorn app.main:app --host 0.0.0.0 --port $PORT"
    ```
 
 5. Deploy.

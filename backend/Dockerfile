@@ -23,7 +23,11 @@ EXPOSE 8000
 # Shell form (not exec/JSON-array form) is required for that expansion;
 # HEALTHCHECK's CMD already runs under /bin/sh -c so it expands the same
 # way. Defaults to 8000 when unset, matching docker-compose's local setup.
+# `exec` replaces the shell with uvicorn (PID 1) instead of leaving the
+# shell as a wrapper process, so SIGTERM on shutdown/redeploy reaches
+# uvicorn directly for a clean stop rather than a SIGKILL after the grace
+# period.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD curl -f http://localhost:${PORT:-8000}/api/health || exit 1
 
-CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}
+CMD exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}
