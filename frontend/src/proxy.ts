@@ -9,8 +9,8 @@ import { NextResponse, type NextRequest } from "next/server";
  * as before this existed.
  *
  * This is NOT an auth boundary — tokens live in localStorage (see
- * components/auth/ProtectedRoute.tsx), invisible to middleware, so there's
- * no way to check who's logged in here. It only restricts *which route
+ * components/auth/ProtectedRoute.tsx), invisible here, so there's no way
+ * to check who's logged in. It only restricts *which route
  * trees exist* on a given portal deployment; role/permission enforcement
  * is unchanged — still ProtectedRoute (UX) + the backend API (the real
  * boundary), on every portal identically.
@@ -25,7 +25,7 @@ const PORTAL_PREFIXES: Record<string, string> = {
 
 const ALWAYS_ALLOWED = new Set(["/", "/login", "/register", "/dashboard"]);
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const portal = process.env.NEXT_PUBLIC_PORTAL;
   const allowedPrefix = portal ? PORTAL_PREFIXES[portal] : undefined;
   if (!allowedPrefix) return NextResponse.next();

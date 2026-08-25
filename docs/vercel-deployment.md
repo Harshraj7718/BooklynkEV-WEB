@@ -9,7 +9,7 @@ URL and serving only its own role's routes — no custom domain required.
 
 ## How the restriction works
 
-`frontend/src/middleware.ts` reads a `NEXT_PUBLIC_PORTAL` env var set
+`frontend/src/proxy.ts` reads a `NEXT_PUBLIC_PORTAL` env var set
 per-project (`super-admin` | `admin` | `investor` | `rider` | `business`).
 On a portal-scoped deployment, any request outside that portal's own
 prefix (e.g. hitting `/admin` on the investor deployment) gets Next's
@@ -88,7 +88,7 @@ For each of the 5 URLs:
   dashboard (e.g. `/investor` on the investor deployment).
 - Navigating to another portal's path directly (e.g. `/admin` on the
   investor deployment) returns **Page not found**, not a broken page or
-  a hang — this is `middleware.ts` doing its job, confirming
+  a hang — this is `proxy.ts` doing its job, confirming
   `NEXT_PUBLIC_PORTAL` was actually picked up at build time. If you
   instead see the real `/admin` panel, the env var didn't take — check
   it's set on that exact project and redeploy.

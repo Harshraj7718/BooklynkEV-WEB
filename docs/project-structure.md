@@ -4,7 +4,7 @@
 booklyEV/
 ├── frontend/                      Next.js 15 + TypeScript + Tailwind CSS
 │   ├── src/
-│   │   ├── middleware.ts             portal-scoped Vercel deployments only — see vercel-deployment.md
+│   │   ├── proxy.ts                   portal-scoped Vercel deployments only — see vercel-deployment.md
 │   │   ├── app/
 │   │   │   ├── layout.tsx, page.tsx, error.tsx, not-found.tsx, globals.css
 │   │   │   ├── login/  register/    forms calling the auth API
