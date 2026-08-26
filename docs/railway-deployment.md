@@ -43,7 +43,7 @@ this is entirely dashboard-driven instead of one file you commit:
    |---|---|
    | Root Directory | `backend` |
    | Builder | Docker — confirm explicitly, don't assume it auto-detected correctly |
-   | Custom Start Command | `sh -c "alembic upgrade head && python -m app.seed && exec uvicorn app.main:app --host 0.0.0.0 --port $PORT"` |
+   | Custom Start Command | `sh start.sh` |
    | Healthcheck Path | `/api/health` |
 
    `backend/` is fully self-contained (its own `requirements.txt`, no
@@ -51,6 +51,15 @@ this is entirely dashboard-driven instead of one file you commit:
    Directory at it is safe — Railway then only pulls that subtree and
    uses it as both the source and the Docker build context, which is
    what `backend/Dockerfile`'s `COPY . .` already assumes.
+
+   The start command runs `backend/start.sh` — a real script file,
+   **not** an inline `sh -c "a && b && c"` string. Railway's Custom
+   Start Command field does not do quote-aware whitespace splitting: a
+   long quoted one-liner gets tokenized on every space, `sh -c` ends up
+   with extra stray arguments instead of one script, and it silently
+   runs bare `alembic` with no subcommand — `alembic: error: too few
+   arguments`, crash-looping forever. A checked-in script sidesteps the
+   field's parsing entirely; there's nothing left in it to mis-tokenize.
 
 4. **Environment variables** — the backend service's **Variables** tab:
 
