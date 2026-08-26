@@ -28,7 +28,7 @@ overrides (Postgres credentials/ports, etc).
 |---|---|---|
 | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | Base URL the browser uses to call the backend. Exposed client-side — never put secrets in `NEXT_PUBLIC_*` vars. |
 
-Each of the 5 `portals/<role>` apps (see [vercel-deployment.md](vercel-deployment.md))
+Each of the 5 `frontend/portals/<role>` apps (see [vercel-deployment.md](vercel-deployment.md))
 has its own separate `.env`/`.env.example` with just this one variable —
 no portal-selector env var needed, since each folder already only
 contains one role's routes.

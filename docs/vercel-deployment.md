@@ -5,7 +5,7 @@ own top-level folder — no shared middleware, no per-project env-var switch,
 no monorepo Root Directory guesswork:
 
 ```
-portals/
+frontend/portals/
 ├── super-admin/    → e.g. bookly-super-admin.vercel.app
 ├── admin/          → e.g. bookly-admin.vercel.app
 ├── investor/       → e.g. bookly-investor.vercel.app
@@ -19,7 +19,7 @@ deploying any single-app repo. `frontend/` (the original combined app,
 serving all 5 role trees under `/super-admin`, `/admin`, `/investor`,
 `/rider`, `/business`) still exists separately and is what Docker Compose
 / local dev uses — it is **not** meant to be deployed to Vercel; these 5
-`portals/*` folders are.
+`frontend/portals/*` folders are.
 
 ## Why separate folders instead of one shared codebase
 
@@ -29,8 +29,8 @@ one role's routes. That worked, but needed exact Root Directory + env var
 configuration per Vercel project, which is easy to get wrong (e.g.
 importing the repo root and having Vercel misdetect the `backend/` FastAPI
 project instead of the frontend). Physically separate folders remove that
-whole class of mistake: point Vercel at `portals/investor`, nothing else
-to configure, nothing to get wrong.
+whole class of mistake: point Vercel at `frontend/portals/investor`,
+nothing else to configure, nothing to get wrong.
 
 ## Route layout inside each portal
 
@@ -41,11 +41,11 @@ which is that portal's own role-gated area:
 
 | Portal | `/dashboard` and siblings map to (was, in `frontend/`) |
 |---|---|
-| `portals/investor` | `/dashboard`, `/investments`, `/assets`, `/portfolio`, `/earnings`, `/transactions`, `/payouts`, `/kyc`, `/documents`, `/profile` (was `/investor/*`) |
-| `portals/rider` | `/dashboard`, `/vehicles`, `/bookings`, `/current-vehicle`, `/trips`, `/jobs`, `/earnings`, `/payments`, `/kyc`, `/documents`, `/profile`, `/support` (was `/rider/*`) |
-| `portals/business` | `/dashboard`, `/profile`, `/fleets`, `/vehicles`, `/riders`, `/assignments`, `/trips`, `/revenue`, `/analytics`, `/documents`, `/settings` (was `/business/*`) |
-| `portals/admin` | `/dashboard` (Overview), `/users`, `/investors`, `/riders`, `/businesses`, `/vehicles`, `/fleets`, `/trips`, `/payments`, `/kyc`, `/analytics` (was `/admin/*`) |
-| `portals/super-admin` | `/dashboard` (Overview), `/users`, `/investors`, `/riders`, `/businesses`, `/vehicles`, `/fleets`, `/trips`, `/payments`, `/kyc`, `/rbac`, `/audit-logs`, `/analytics`, `/settings` (was `/super-admin/*`) |
+| `frontend/portals/investor` | `/dashboard`, `/investments`, `/assets`, `/portfolio`, `/earnings`, `/transactions`, `/payouts`, `/kyc`, `/documents`, `/profile` (was `/investor/*`) |
+| `frontend/portals/rider` | `/dashboard`, `/vehicles`, `/bookings`, `/current-vehicle`, `/trips`, `/jobs`, `/earnings`, `/payments`, `/kyc`, `/documents`, `/profile`, `/support` (was `/rider/*`) |
+| `frontend/portals/business` | `/dashboard`, `/profile`, `/fleets`, `/vehicles`, `/riders`, `/assignments`, `/trips`, `/revenue`, `/analytics`, `/documents`, `/settings` (was `/business/*`) |
+| `frontend/portals/admin` | `/dashboard` (Overview), `/users`, `/investors`, `/riders`, `/businesses`, `/vehicles`, `/fleets`, `/trips`, `/payments`, `/kyc`, `/analytics` (was `/admin/*`) |
+| `frontend/portals/super-admin` | `/dashboard` (Overview), `/users`, `/investors`, `/riders`, `/businesses`, `/vehicles`, `/fleets`, `/trips`, `/payments`, `/kyc`, `/rbac`, `/audit-logs`, `/analytics`, `/settings` (was `/super-admin/*`) |
 
 Each `/dashboard` route (and its siblings) is wrapped in that portal's own
 `(portal)/layout.tsx`, which gates on the matching role via
@@ -75,7 +75,7 @@ into multiple projects).
 | Setting | Value |
 |---|---|
 | Project name | e.g. `bookly-super-admin`, `bookly-admin`, `bookly-investor`, `bookly-rider`, `bookly-business` — pick your own if taken; becomes `<name>.vercel.app` |
-| **Root Directory** | `portals/super-admin` / `portals/admin` / `portals/investor` / `portals/rider` / `portals/business` — matching this project |
+| **Root Directory** | `frontend/portals/super-admin` / `frontend/portals/admin` / `frontend/portals/investor` / `frontend/portals/rider` / `frontend/portals/business` — matching this project |
 | Framework Preset | Next.js (auto-detected once Root Directory is set correctly) |
 | Environment Variable | `NEXT_PUBLIC_API_BASE_URL` = your backend's public URL (e.g. `https://booklynk-ev-backend.onrender.com`) |
 
@@ -121,9 +121,10 @@ These are physically separate copies of the shared code (auth, API
 client, Header/Footer, ProtectedRoute, the relevant lib/component
 folders) — there is currently **no shared package**, so a change to
 `frontend/src/lib/auth/*` or `frontend/src/components/layout/Header.tsx`
-does not automatically propagate to `portals/*`. If you change shared
-code in `frontend/`, copy the same change into each `portals/<role>` that
-uses it. This trades DRYness for zero-configuration deploys, which is
+does not automatically propagate to `frontend/portals/*`. If you change
+shared code in `frontend/`, copy the same change into each
+`frontend/portals/<role>` that uses it. This trades DRYness for
+zero-configuration deploys, which is
 the whole point of this structure — a small monorepo tooling setup
 (npm/pnpm workspaces, Turborepo) would remove the duplication at the cost
 of the Vercel setup being no longer "just point Root Directory at a

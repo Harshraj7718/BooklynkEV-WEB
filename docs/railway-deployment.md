@@ -47,7 +47,7 @@ this is entirely dashboard-driven instead of one file you commit:
    | Healthcheck Path | `/api/health` |
 
    `backend/` is fully self-contained (its own `requirements.txt`, no
-   imports from sibling `frontend/`/`portals/*`), so pointing Root
+   imports from sibling `frontend/`), so pointing Root
    Directory at it is safe — Railway then only pulls that subtree and
    uses it as both the source and the Docker build context, which is
    what `backend/Dockerfile`'s `COPY . .` already assumes.
@@ -140,7 +140,7 @@ other's URLs, so this order matters):
 
 1. Deploy the backend to Railway (above) → note its public domain.
    Leave `CORS_ORIGINS` unset for now.
-2. Deploy the 5 `portals/*` to Vercel — see
+2. Deploy the 5 `frontend/portals/*` to Vercel — see
    [vercel-deployment.md](vercel-deployment.md) — each with
    `NEXT_PUBLIC_API_BASE_URL` set to the Railway domain from step 1.
 3. Collect the 5 resulting `*.vercel.app` URLs.

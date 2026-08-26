@@ -52,17 +52,17 @@ booklyEV/
 │   │   └── types/                    shared TS types
 │   ├── package.json / tsconfig.json / tailwind.config.ts / eslint.config.mjs / vitest.config.ts
 │   ├── Dockerfile                    multi-stage, Next.js standalone output
-│   └── .env.example
-│
-├── portals/                        5 standalone Next.js apps for Vercel — see vercel-deployment.md
-│   ├── super-admin/                   full copy of frontend/'s super-admin/* routes, flattened to /
-│   ├── admin/                         full copy of frontend/'s admin/* routes, flattened to /
-│   ├── investor/                      full copy of frontend/'s investor/* routes, flattened to /
-│   ├── rider/                         full copy of frontend/'s rider/* routes, flattened to /
-│   └── business/                      full copy of frontend/'s business/* routes, flattened to /
-│       (each is a complete, independent Next.js project — own package.json,
-│        next.config.ts, src/lib, src/components; not kept in sync
-│        automatically with frontend/, see vercel-deployment.md)
+│   ├── .env.example
+│   └── portals/                      5 standalone Next.js apps for Vercel — see vercel-deployment.md
+│       ├── super-admin/                 full copy of frontend/'s super-admin/* routes, flattened to /
+│       ├── admin/                       full copy of frontend/'s admin/* routes, flattened to /
+│       ├── investor/                    full copy of frontend/'s investor/* routes, flattened to /
+│       ├── rider/                       full copy of frontend/'s rider/* routes, flattened to /
+│       └── business/                    full copy of frontend/'s business/* routes, flattened to /
+│           (each is a complete, independent Next.js project — own package.json,
+│            next.config.ts, src/lib, src/components; not kept in sync
+│            automatically with frontend/, see vercel-deployment.md. Excluded
+│            from frontend/'s own tsconfig/eslint/vitest/docker builds.)
 │
 ├── backend/                        FastAPI + SQLAlchemy + Alembic
 │   ├── app/
