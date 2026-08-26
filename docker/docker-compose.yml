@@ -43,7 +43,10 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-booklynk}:${POSTGRES_PASSWORD:-booklynk}@postgres:5432/${POSTGRES_DB:-booklynk_ev}
       REDIS_URL: redis://redis:6379/0
       SECRET_KEY: ${SECRET_KEY:-dev-only-change-me-generate-a-long-random-secret}
-      CORS_ORIGINS: http://localhost:3000
+      # 3000 = frontend/ (combined app); 3001-3005 = portals/* (super-admin,
+      # admin, investor, rider, business) when run locally via `npm run dev`
+      # — see docs/vercel-deployment.md.
+      CORS_ORIGINS: http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:3003,http://localhost:3004,http://localhost:3005
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     volumes:

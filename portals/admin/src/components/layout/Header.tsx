@@ -9,9 +9,14 @@ export function Header() {
   return (
     <header className="border-b border-brand-100">
       <div className="mx-auto max-w-6xl px-6 py-5 flex items-center justify-between gap-4">
-        <Link href="/" className="text-lg font-semibold tracking-tight text-brand-900">
-          Booklynk<span className="text-brand-500">EV</span>
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link href="/" className="text-lg font-semibold tracking-tight text-brand-900">
+            Booklynk<span className="text-brand-500">EV</span>
+          </Link>
+          <span className="rounded-full bg-brand-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-brand-700">
+            Admin
+          </span>
+        </div>
         <span className="hidden md:block text-sm text-brand-700/70">
           One Platform. Three Stakeholders. Infinite Possibilities.
         </span>
