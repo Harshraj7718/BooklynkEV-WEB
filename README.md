@@ -133,6 +133,7 @@ docker compose -f docker/docker-compose.yml exec backend python -m app.seed
 - [Business module](docs/business.md)
 - [Security & RBAC audit](docs/security-audit.md)
 - [Deploying the backend to Render](docs/deployment.md)
+- [Deploying the backend to Railway](docs/railway-deployment.md)
 - [Deploying the frontend to Vercel (5 portal links)](docs/vercel-deployment.md)
 - [Setup instructions](docs/setup.md)
 - [Environment variables](docs/environment-variables.md)
