@@ -1,0 +1,22 @@
+name: Build production (Android + iOS)
+
+# Manual trigger only — run it from the EAS dashboard or `eas workflow:run`
+# when you actually want to spend build credits, rather than building on
+# every push to main. Add an `on: push:` trigger yourself if you later
+# want this automated.
+on:
+  workflow_dispatch:
+
+jobs:
+  build_android:
+    name: Build Android (production)
+    type: build
+    params:
+      platform: android
+      profile: production
+  build_ios:
+    name: Build iOS (production)
+    type: build
+    params:
+      platform: ios
+      profile: production
