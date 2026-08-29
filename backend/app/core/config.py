@@ -92,6 +92,17 @@ class Settings(BaseSettings):
             )
         return self
 
+    @model_validator(mode="after")
+    def _reject_debug_enabled_in_production(self) -> "Settings":
+        # DEBUG=True makes FastAPI return full tracebacks (including
+        # local variables) on unhandled exceptions — an information
+        # disclosure risk if it's ever left on in production. Same
+        # fail-fast-at-startup treatment as the SECRET_KEY check above,
+        # rather than silently running insecurely.
+        if self.ENVIRONMENT == "production" and self.DEBUG:
+            raise ValueError("DEBUG must be false when ENVIRONMENT=production.")
+        return self
+
 
 @lru_cache
 def get_settings() -> Settings:

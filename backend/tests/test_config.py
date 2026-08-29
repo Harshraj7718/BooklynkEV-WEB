@@ -43,5 +43,20 @@ def test_secret_key_placeholder_allowed_outside_production() -> None:
 
 
 def test_real_secret_key_accepted_in_production() -> None:
-    settings = Settings(ENVIRONMENT="production", SECRET_KEY="a" * 32)
+    settings = Settings(ENVIRONMENT="production", SECRET_KEY="a" * 32, DEBUG=False)
     assert settings.SECRET_KEY == "a" * 32
+
+
+def test_debug_enabled_rejected_in_production() -> None:
+    with pytest.raises(ValueError, match="DEBUG must be false"):
+        Settings(ENVIRONMENT="production", SECRET_KEY="a" * 32, DEBUG=True)
+
+
+def test_debug_enabled_allowed_outside_production() -> None:
+    settings = Settings(ENVIRONMENT="development", DEBUG=True)
+    assert settings.DEBUG is True
+
+
+def test_debug_disabled_accepted_in_production() -> None:
+    settings = Settings(ENVIRONMENT="production", SECRET_KEY="a" * 32, DEBUG=False)
+    assert settings.DEBUG is False
