@@ -103,7 +103,7 @@ export default function InvestorKycPage() {
           </div>
           <p className="mt-2 text-sm text-brand-900/60">{KYC_HELP[profile.kyc_status]}</p>
           <Link
-            href="/investor/documents"
+            href="/documents"
             className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-700"
           >
             View submitted documents →

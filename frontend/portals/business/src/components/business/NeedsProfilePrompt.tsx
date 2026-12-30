@@ -12,7 +12,7 @@ export function NeedsProfilePrompt() {
         You need a business profile before you can create fleets, add vehicles, or recruit riders.
       </p>
       <Link
-        href="/business/profile"
+        href="/profile"
         className="mt-4 inline-block rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
       >
         Set up profile

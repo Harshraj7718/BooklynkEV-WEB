@@ -81,7 +81,7 @@ export default function RiderCurrentVehiclePage() {
             Book an EV to start accepting jobs.
           </p>
           <Link
-            href="/rider/vehicles"
+            href="/vehicles"
             className="mt-4 inline-block rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
           >
             Browse available EVs

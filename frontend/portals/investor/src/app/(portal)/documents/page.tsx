@@ -70,7 +70,7 @@ export default function InvestorDocumentsPage() {
       <h1 className="text-2xl font-semibold text-brand-950">Documents</h1>
       <p className="mt-1 text-sm text-brand-900/60">
         All KYC documents you&apos;ve submitted. Submit a new one from the{" "}
-        <Link href="/investor/kyc" className="font-medium text-brand-600 hover:text-brand-700">
+        <Link href="/kyc" className="font-medium text-brand-600 hover:text-brand-700">
           KYC page
         </Link>
         .

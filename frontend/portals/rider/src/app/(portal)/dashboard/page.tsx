@@ -91,7 +91,7 @@ export default function RiderDashboardPage() {
           </span>
           {profile.kyc_status !== "VERIFIED" && (
             <Link
-              href="/rider/kyc"
+              href="/kyc"
               className="rounded-full bg-brand-600 px-3 py-1 text-xs font-medium text-white hover:bg-brand-700"
             >
               Complete KYC
@@ -110,7 +110,7 @@ export default function RiderDashboardPage() {
           ) : (
             <p className="mt-1 text-sm text-brand-900/60">
               No vehicle booked yet.{" "}
-              <Link href="/rider/vehicles" className="font-medium text-brand-600 hover:text-brand-700">
+              <Link href="/vehicles" className="font-medium text-brand-600 hover:text-brand-700">
                 Browse available EVs
               </Link>
               .
@@ -129,13 +129,13 @@ export default function RiderDashboardPage() {
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              href="/rider/jobs"
+              href="/jobs"
               className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
             >
               Browse jobs
             </Link>
             <Link
-              href="/rider/earnings"
+              href="/earnings"
               className="rounded-full border border-brand-200 px-4 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
             >
               View earnings

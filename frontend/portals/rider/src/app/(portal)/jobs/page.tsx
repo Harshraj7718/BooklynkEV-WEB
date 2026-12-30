@@ -114,7 +114,7 @@ export default function RiderJobsPage() {
       {!loading && !hasActiveVehicle && (
         <p className="mt-4 text-sm text-brand-900/60">
           You need an active vehicle to accept a job.{" "}
-          <Link href="/rider/vehicles" className="font-medium text-brand-600 hover:text-brand-700">
+          <Link href="/vehicles" className="font-medium text-brand-600 hover:text-brand-700">
             Book one first
           </Link>
           .

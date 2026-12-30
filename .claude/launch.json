@@ -6,6 +6,24 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "mobile/rider-app", "run", "web", "--", "--port", "3001"],
       "port": 3001
+    },
+    {
+      "name": "business-portal",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "frontend/portals/business", "run", "dev", "--", "--port", "3002"],
+      "port": 3002
+    },
+    {
+      "name": "rider-portal",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "frontend/portals/rider", "run", "dev", "--", "--port", "3003"],
+      "port": 3003
+    },
+    {
+      "name": "investor-portal",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "frontend/portals/investor", "run", "dev", "--", "--port", "3004"],
+      "port": 3004
     }
   ]
 }

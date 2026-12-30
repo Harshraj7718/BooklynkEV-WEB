@@ -29,21 +29,21 @@ export default function RiderSupportPage() {
         <ul className="mt-3 space-y-2 text-sm text-brand-900/70">
           <li>
             Vehicle issue? Check your{" "}
-            <Link href="/rider/current-vehicle" className="font-medium text-brand-600 hover:text-brand-700">
+            <Link href="/current-vehicle" className="font-medium text-brand-600 hover:text-brand-700">
               Current Vehicle
             </Link>{" "}
             page first.
           </li>
           <li>
             Payment question? Your full history is on the{" "}
-            <Link href="/rider/payments" className="font-medium text-brand-600 hover:text-brand-700">
+            <Link href="/payments" className="font-medium text-brand-600 hover:text-brand-700">
               Payments
             </Link>{" "}
             page.
           </li>
           <li>
             KYC stuck? See status and resubmit on the{" "}
-            <Link href="/rider/kyc" className="font-medium text-brand-600 hover:text-brand-700">
+            <Link href="/kyc" className="font-medium text-brand-600 hover:text-brand-700">
               KYC
             </Link>{" "}
             page.

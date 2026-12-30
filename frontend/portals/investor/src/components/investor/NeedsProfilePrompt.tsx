@@ -12,7 +12,7 @@ export function NeedsProfilePrompt() {
         You need an investor profile before you can invest, track earnings, or request payouts.
       </p>
       <Link
-        href="/investor/profile"
+        href="/profile"
         className="mt-4 inline-block rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
       >
         Set up profile

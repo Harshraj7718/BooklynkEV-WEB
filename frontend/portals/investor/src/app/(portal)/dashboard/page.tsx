@@ -80,7 +80,7 @@ export default function InvestorDashboardPage() {
           </span>
           {profile.kyc_status !== "VERIFIED" && (
             <Link
-              href="/investor/kyc"
+              href="/kyc"
               className="rounded-full bg-brand-600 px-3 py-1 text-xs font-medium text-white hover:bg-brand-700"
             >
               Complete KYC
@@ -105,13 +105,13 @@ export default function InvestorDashboardPage() {
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              href="/investor/investments"
+              href="/investments"
               className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
             >
               Browse opportunities
             </Link>
             <Link
-              href="/investor/payouts"
+              href="/payouts"
               className="rounded-full border border-brand-200 px-4 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
             >
               Request payout

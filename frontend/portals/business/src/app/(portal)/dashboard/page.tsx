@@ -80,7 +80,7 @@ export default function BusinessDashboardPage() {
           </span>
           {profile.verification_status !== "VERIFIED" && (
             <Link
-              href="/business/documents"
+              href="/documents"
               className="rounded-full bg-brand-600 px-3 py-1 text-xs font-medium text-white hover:bg-brand-700"
             >
               Submit documents
@@ -102,13 +102,13 @@ export default function BusinessDashboardPage() {
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              href="/business/fleets"
+              href="/fleets"
               className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
             >
               Manage fleets
             </Link>
             <Link
-              href="/business/trips"
+              href="/trips"
               className="rounded-full border border-brand-200 px-4 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
             >
               Log a trip

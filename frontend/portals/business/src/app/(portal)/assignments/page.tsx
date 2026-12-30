@@ -220,7 +220,7 @@ export default function BusinessAssignmentsPage() {
       <h2 className="mt-10 text-lg font-semibold text-brand-950">Rider assignments</h2>
       <p className="mt-1 text-sm text-brand-900/60">
         Recruit new riders from the{" "}
-        <Link href="/business/riders" className="font-medium text-brand-600 hover:text-brand-700">
+        <Link href="/riders" className="font-medium text-brand-600 hover:text-brand-700">
           Riders
         </Link>{" "}
         page.
